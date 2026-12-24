@@ -1,0 +1,27 @@
+
+PLAY [Configure GreenGrid Energy Portal VM] ************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [greengrid-vm]
+
+TASK [portal : Install Docker and prerequisites] *******************************
+changed: [greengrid-vm]
+
+TASK [portal : Ensure Docker service is enabled and running] *******************
+ok: [greengrid-vm]
+
+TASK [portal : Create portal directory] ****************************************
+changed: [greengrid-vm]
+
+TASK [portal : Write systemd service for GreenGrid portal] *********************
+changed: [greengrid-vm]
+
+TASK [portal : Enable greengrid-portal service] ********************************
+changed: [greengrid-vm]
+
+RUNNING HANDLER [portal : Reload and restart greengrid-portal] *****************
+changed: [greengrid-vm]
+
+PLAY RECAP *********************************************************************
+greengrid-vm               : ok=7    changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
