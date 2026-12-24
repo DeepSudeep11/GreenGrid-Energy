@@ -66,19 +66,31 @@ jobs:
     steps:
       - name: Deploy or roll back on VM
         env:
-          VM_IP: ${{ vars.VM_PUBLIC_IP }}
-          SSH_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
+          VM_HOST: ${{ vars.AZURE_VM_HOST }}
+          VM_PORT: ${{ vars.AZURE_VM_PORT || '22' }}
+          VM_USER: ${{ vars.AZURE_VM_USERNAME || 'azureuser' }}
+          SSH_KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
           IMAGE_TAG: ${{ inputs.rollback_tag || github.sha }}
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           OWNER_LOWER=$(printf '%s' "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')
           IMAGE_REF="ghcr.io/${OWNER_LOWER}/greengrid-portal:${IMAGE_TAG}"
-          mkdir -p ~/.ssh && echo "$SSH_KEY" > ~/.ssh/id_rsa && chmod 600 ~/.ssh/id_rsa
-          ssh -o StrictHostKeyChecking=accept-new "azureuser@${VM_IP}" "
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh -i ~/.ssh/id_rsa -p "${VM_PORT}" -o StrictHostKeyChecking=accept-new "${VM_USER}@${VM_HOST}" "
             docker pull ${IMAGE_REF} &&
             docker tag ${IMAGE_REF} greengrid-portal:latest &&
             sudo systemctl restart greengrid-portal
           "
       - name: Verify health
+        env:
+          VM_HOST: ${{ vars.AZURE_VM_HOST }}
         run: |
-          curl -sf http://${{ vars.VM_PUBLIC_IP }}:8080/health | grep -q '"status": "healthy"'
+          for i in $(seq 1 12); do
+            if curl -sf "http://${VM_HOST}:8080/health" | grep -q '"status": "healthy"'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
