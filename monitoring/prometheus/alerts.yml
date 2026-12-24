@@ -1,0 +1,12 @@
+groups:
+  - name: greengrid-alerts
+    rules:
+      - alert: GreenGridPortalUnhealthy
+        expr: greengrid_app_healthy == 0 or up{job="greengrid-portal"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          incident: INC-001
+        annotations:
+          summary: "GreenGrid Energy portal is unhealthy or unreachable"
+          description: "Check /health, container status, and application logs for correlation IDs."

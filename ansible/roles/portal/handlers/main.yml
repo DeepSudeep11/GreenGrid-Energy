@@ -1,0 +1,6 @@
+---
+- name: Reload and restart greengrid-portal
+  systemd:
+    name: greengrid-portal
+    daemon_reload: true
+    state: restarted

@@ -1,0 +1,27 @@
+{
+  "nsg_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "greengrid-nsg"
+  },
+  "resource_group_location": {
+    "sensitive": false,
+    "type": "string",
+    "value": "centralindia"
+  },
+  "resource_group_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "RG-Birlasoft11"
+  },
+  "subnet_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11/providers/Microsoft.Network/virtualNetworks/greengrid-vnet/subnets/greengrid-subnet"
+  },
+  "vnet_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "greengrid-vnet"
+  }
+}

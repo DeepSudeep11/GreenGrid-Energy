@@ -1,0 +1,48 @@
+---
+- name: Install Docker and prerequisites
+  apt:
+    name:
+      - docker.io
+      - curl
+    state: present
+    update_cache: true
+
+- name: Ensure Docker service is enabled and running
+  service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Create portal directory
+  file:
+    path: /opt/greengrid
+    state: directory
+    owner: azureuser
+    group: azureuser
+    mode: "0755"
+
+- name: Write systemd service for GreenGrid portal
+  copy:
+    dest: /etc/systemd/system/greengrid-portal.service
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=GreenGrid Energy Portal Container
+      After=docker.service
+      Requires=docker.service
+
+      [Service]
+      Restart=always
+      ExecStartPre=-/usr/bin/docker rm -f greengrid-portal
+      ExecStart=/usr/bin/docker run --name greengrid-portal -p 8080:8080 -e APP_VERSION=1.0.0 -e FAIL_MODE=0 greengrid-portal:latest
+      ExecStop=/usr/bin/docker stop greengrid-portal
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: Reload and restart greengrid-portal
+
+- name: Enable greengrid-portal service
+  systemd:
+    name: greengrid-portal
+    daemon_reload: true
+    enabled: true

@@ -1,0 +1,6 @@
+---
+- name: Configure GreenGrid Energy Portal VM
+  hosts: portal
+  become: true
+  roles:
+    - portal
