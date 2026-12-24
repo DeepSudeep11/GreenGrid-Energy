@@ -79,8 +79,9 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh -i ~/.ssh/id_rsa -p "${VM_PORT}" -o StrictHostKeyChecking=accept-new "${VM_USER}@${VM_HOST}" "
-            docker pull ${IMAGE_REF} &&
-            docker tag ${IMAGE_REF} greengrid-portal:latest &&
+            set -e
+            sudo docker pull ${IMAGE_REF}
+            sudo docker tag ${IMAGE_REF} greengrid-portal:latest
             sudo systemctl restart greengrid-portal
           "
       - name: Verify health
