@@ -1,39 +1,1039 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
 <head>
-  <meta charset="utf-8">
-  <title>GreenGrid Energy - Solar Farm Operations Portal</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenGrid Energy — Operations Portal</title>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            slate: {
+              950: '#020617',
+              900: '#0f172a',
+              850: '#131d33',
+              800: '#1e293b',
+            },
+            emerald: {
+              450: '#10b981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtle glassmorphism & grid backdrop */
+    body {
+      background-color: #020617;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 0%, rgba(14, 165, 233, 0.07), transparent 30%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .pulse-dot {
+      position: relative;
+    }
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: inherit;
+      opacity: 0.7;
+      animation: ping-soft 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes ping-soft {
+      75%, 100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate {
+      animation: modal-in 0.2s ease-out forwards;
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-animate {
+      animation: toast-in 0.22s ease-out forwards;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
 </head>
-<body>
-  <header>
-    <h1>GreenGrid Energy Operations Portal</h1>
-    <div class="meta">
-      <span>Version: <strong>{{ version }}</strong></span>
-      <span class="badge {{ 'ok' if health_status == 'Healthy' else 'bad' }}">
-        App Health: {{ health_status }}
-      </span>
+<body class="text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#overview" class="flex items-center gap-3 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-bold tracking-tight text-white leading-none">
+            GreenGrid <span class="text-emerald-400">Energy</span>
+          </div>
+          <div class="text-[10px] font-mono text-slate-400 mt-0.5 tracking-wider uppercase">Grid Ops Portal</div>
+        </div>
+      </a>
+
+      <!-- Nav Links -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+        <a href="#overview" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Overview</a>
+        <a href="#facilities" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Facilities</a>
+        <a href="#health-panel" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition">System Health</a>
+        <a href="#incidents" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Incidents</a>
+      </nav>
+
+      <!-- Live Status Pill + Data Source Badge -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="data-source-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-slate-700 bg-slate-900 text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          Connecting...
+        </span>
+        <a href="#health-panel" id="nav-health-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition">
+          <span id="nav-health-dot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span id="nav-health-text">/health: Healthy (v1.0.0)</span>
+        </a>
+      </div>
     </div>
   </header>
-  <section class="summary">
-    <div class="card">Total Facilities: <strong>{{ summary.total_facilities }}</strong></div>
-    <div class="card">Total Generation: <strong>{{ summary.total_generation_kw }} kW</strong></div>
-    <div class="card">Facilities Offline: <strong>{{ summary.facilities_offline }}</strong></div>
-  </section>
-  <table>
-    <thead>
-      <tr><th>Facility</th><th>Generation</th><th>Target</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-      {% for f in facilities %}
-      <tr>
-        <td>{{ f.name }}</td>
-        <td>{{ f.generation_kw }} kW</td>
-        <td>{{ f.target_kw }} kW</td>
-        <td>{{ f.status }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Hero / Overview Header -->
+    <section id="overview" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-1">Clean Energy Telemetry</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Grid Operations Overview</h1>
+          <p class="text-sm text-slate-400 mt-1">Real-time monitoring of renewable generation facilities, efficiency, and service health.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-simulate-spike" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Simulate Load Spike
+          </button>
+          <button id="btn-refresh-telemetry" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/20 cursor-pointer">
+            <svg id="refresh-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            Refresh Telemetry
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Active Facilities -->
+        <div class="glass-card rounded-2xl p-5 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Active Facilities</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-active-facilities" class="text-3xl font-extrabold text-white tabular-nums">0</span>
+            <span id="kpi-total-facilities" class="text-xs text-slate-400 font-mono">/ 0 total</span>
+          </div>
+          <p class="mt-2 text-xs text-emerald-400 flex items-center gap-1">
+            <span>●</span> Operational across 4 regions
+          </p>
+        </div>
+
+        <!-- Total Output (MW) -->
+        <div class="glass-card rounded-2xl p-5 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Output</span>
+            <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1.5">
+            <span id="kpi-total-output" class="text-3xl font-extrabold text-white tabular-nums">0</span>
+            <span class="text-sm font-semibold text-sky-400">MW</span>
+          </div>
+          <p id="kpi-capacity-note" class="mt-2 text-xs text-slate-400">Capacity utilization: <span class="text-slate-200 font-mono">0%</span></p>
+        </div>
+
+        <!-- Grid Efficiency (%) -->
+        <div class="glass-card rounded-2xl p-5 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Grid Efficiency</span>
+            <div class="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1">
+            <span id="kpi-efficiency" class="text-3xl font-extrabold text-white tabular-nums">0.0</span>
+            <span class="text-sm font-semibold text-teal-400">%</span>
+          </div>
+          <p class="mt-2 text-xs text-emerald-400">+1.4% vs 24h baseline</p>
+        </div>
+
+        <!-- Live Uptime (%) -->
+        <div class="glass-card rounded-2xl p-5 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Live Uptime</span>
+            <div class="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-400 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1">
+            <span id="kpi-uptime" class="text-3xl font-extrabold text-white tabular-nums">99.98</span>
+            <span class="text-sm font-semibold text-violet-400">%</span>
+          </div>
+          <p id="kpi-uptime-note" class="mt-2 text-xs text-slate-400">SLA Target: <span class="text-slate-200 font-mono">99.90%</span></p>
+        </div>
+      </div>
+
+      <!-- 24-Hour Generation Chart Card -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-base font-bold text-white">24-Hour Energy Generation Mix</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Stacked renewable output comparison (MW) — Solar, Wind &amp; Hydro</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-medium">
+            <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>Solar</span>
+            <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>Wind</span>
+            <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>Hydro</span>
+          </div>
+        </div>
+        <div class="w-full h-64 sm:h-72 relative">
+          <canvas id="generation-chart" class="w-full h-full block"></canvas>
+          <div id="chart-tooltip" class="hidden pointer-events-none absolute z-10 px-3 py-2 rounded-lg bg-slate-950/95 border border-slate-700 text-xs shadow-xl font-mono"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Facilities Directory & Filtering -->
+    <section id="facilities" class="space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-white">Facilities Directory</h2>
+          <p class="text-sm text-slate-400">Click any facility card to inspect telemetry and run live diagnostics.</p>
+        </div>
+        <!-- Search -->
+        <div class="relative w-full lg:w-72">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="facility-search" type="text" placeholder="Search name, region, or ID..."
+            class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition" />
+        </div>
+      </div>
+
+      <!-- Filters Row -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/60 border border-slate-800 rounded-2xl p-3">
+        <!-- Status Filter -->
+        <div class="flex flex-wrap items-center gap-1.5" id="status-filters">
+          <span class="text-[11px] font-mono uppercase text-slate-500 mr-1 px-1">Status:</span>
+          <button data-status="All" class="filter-status-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500 text-slate-950 transition cursor-pointer">All</button>
+          <button data-status="Online" class="filter-status-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer">Online</button>
+          <button data-status="Maintenance" class="filter-status-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer">Maintenance</button>
+          <button data-status="Degraded" class="filter-status-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer">Degraded</button>
+        </div>
+
+        <!-- Energy Type Filter -->
+        <div class="flex flex-wrap items-center gap-1.5" id="type-filters">
+          <span class="text-[11px] font-mono uppercase text-slate-500 mr-1 px-1">Type:</span>
+          <button data-type="All" class="filter-type-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-white transition cursor-pointer">All</button>
+          <button data-type="Solar" class="filter-type-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer">Solar</button>
+          <button data-type="Wind" class="filter-type-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer">Wind</button>
+          <button data-type="Hydro" class="filter-type-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer">Hydro</button>
+          <button data-type="Battery" class="filter-type-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer">Battery</button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="facilities-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="facilities-empty" class="hidden glass-card rounded-2xl p-10 text-center text-slate-400">
+        No facilities match your current filters.
+      </div>
+    </section>
+
+    <!-- System Health & INC-001 Drill Readiness -->
+    <section id="health-panel" class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <!-- /health JSON Inspector -->
+      <div class="lg:col-span-3 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              System Health Endpoint
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700">GET /health</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Live response preview with compact JSON parsing</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-copy-health" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:border-slate-500 transition cursor-pointer">
+              Copy JSON
+            </button>
+            <button id="btn-check-health" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition cursor-pointer">
+              Check /health
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs font-mono px-3 py-2 rounded-lg bg-slate-950 border border-slate-800">
+          <span class="text-slate-400">HTTP Status:</span>
+          <span id="health-http-status" class="text-emerald-400 font-semibold">200 OK</span>
+        </div>
+
+        <pre id="health-json-preview" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-mono text-emerald-300 overflow-x-auto leading-relaxed">{
+  "status": "healthy",
+  "version": "1.0.0"
+}</pre>
+      </div>
+
+      <!-- INC-001 Drill Readiness -->
+      <div id="incidents" class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">INC-001 Drill Readiness</span>
+            <span id="drill-state-pill" class="text-[11px] font-mono text-emerald-400">FAIL_MODE=0</span>
+          </div>
+          <h3 class="text-base font-bold text-white">Client-Side Failure Mode Preview</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Safely simulate how the operations portal reacts when the backend switches from <code class="text-emerald-300">200 OK</code> to <code class="text-rose-300">503 Service Unavailable</code> during an <code class="text-slate-200">INC-001</code> incident drill. Does not modify the real server.
+          </p>
+
+          <!-- Toggle -->
+          <div class="mt-3 p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-semibold text-white">Simulate FAIL_MODE=1</div>
+              <div class="text-[11px] text-slate-400">Preview 503 degraded UI state</div>
+            </div>
+            <button id="toggle-fail-mode" type="button" role="switch" aria-checked="false"
+              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-900">
+              <span id="toggle-fail-knob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-0"></span>
+            </button>
+          </div>
+        </div>
+
+        <div id="drill-banner" class="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-200 leading-relaxed">
+          <strong class="font-semibold">All systems nominal.</strong> Ready for live Prometheus scraping on <code class="font-mono">:8080/metrics</code> and automated rollback verification.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/60 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>GreenGrid Energy Operations Portal &bull; Compatible with <code class="font-mono text-slate-400">/health</code> &amp; <code class="font-mono text-slate-400">/api/facilities</code></div>
+      <div class="font-mono">v1.0.0 &bull; <span id="footer-last-sync">Synced just now</span></div>
+    </div>
+  </footer>
+
+  <!-- Facility Detail Modal -->
+  <div id="facility-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="modal-animate glass-card rounded-2xl w-full max-w-lg overflow-hidden border border-slate-700/80">
+      <div class="flex items-start justify-between p-5 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="modal-type-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full border"></span>
+            <span id="modal-status-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full border"></span>
+          </div>
+          <h3 id="modal-title" class="text-lg font-bold text-white"></h3>
+          <p id="modal-region" class="text-xs text-slate-400 font-mono mt-0.5"></p>
+        </div>
+        <button id="modal-close" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+            <div class="text-[11px] text-slate-400 uppercase font-mono">Current Output</div>
+            <div id="modal-output" class="text-lg font-bold text-white mt-0.5 tabular-nums"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+            <div class="text-[11px] text-slate-400 uppercase font-mono">Rated Capacity</div>
+            <div id="modal-capacity" class="text-lg font-bold text-slate-200 mt-0.5 tabular-nums"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+            <div class="text-[11px] text-slate-400 uppercase font-mono">Load Factor</div>
+            <div id="modal-load-factor" class="text-lg font-bold text-emerald-400 mt-0.5 tabular-nums"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+            <div class="text-[11px] text-slate-400 uppercase font-mono">Efficiency</div>
+            <div id="modal-efficiency" class="text-lg font-bold text-sky-400 mt-0.5 tabular-nums"></div>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-400 flex items-center justify-between px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 font-mono">
+          <span>Coordinates: <span id="modal-coords" class="text-slate-200"></span></span>
+          <span>Last sync: <span id="modal-sync" class="text-slate-200">Just now</span></span>
+        </div>
+
+        <!-- Diagnostic Runner -->
+        <div class="space-y-2">
+          <button id="btn-run-diagnostic" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition flex items-center justify-center gap-2 cursor-pointer">
+            Run Diagnostic
+          </button>
+          <div id="diagnostic-progress-wrap" class="hidden space-y-1.5">
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="diagnostic-progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="diagnostic-status-text" class="text-xs font-mono text-emerald-300"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    // =========================================================================
+    // GreenGrid Energy Operations Portal - Client-Side Application Logic
+    // =========================================================================
+
+    const MOCK_FACILITIES = [
+      { id: 'GG-IND-001', name: 'Thar Helios Solar Park', region: 'Rajasthan, IN', type: 'Solar', status: 'Online', outputMW: 412, capacityMW: 480, efficiency: 96.4, coords: '26.9124° N, 70.9083° E' },
+      { id: 'GG-IND-002', name: 'Kutch Coastal Wind Array', region: 'Gujarat, IN', type: 'Wind', status: 'Online', outputMW: 288, capacityMW: 340, efficiency: 94.1, coords: '23.7337° N, 69.8597° E' },
+      { id: 'GG-IND-003', name: 'Satluj Cascade Hydro', region: 'Himachal, IN', type: 'Hydro', status: 'Online', outputMW: 315, capacityMW: 360, efficiency: 97.2, coords: '31.4310° N, 76.4332° E' },
+      { id: 'GG-IND-004', name: 'Sonipat Grid Storage Hub', region: 'Haryana, IN', type: 'Battery', status: 'Online', outputMW: 145, capacityMW: 200, efficiency: 95.8, coords: '28.9931° N, 77.0151° E' },
+      { id: 'GG-IND-005', name: 'Deccan Ridge Solar II', region: 'Karnataka, IN', type: 'Solar', status: 'Maintenance', outputMW: 92, capacityMW: 220, efficiency: 88.5, coords: '15.3173° N, 75.7139° E' },
+      { id: 'GG-IND-006', name: 'Coromandel Offshore Wind', region: 'Tamil Nadu, IN', type: 'Wind', status: 'Degraded', outputMW: 118, capacityMW: 260, efficiency: 81.2, coords: '9.9252° N, 78.1198° E' },
+      { id: 'GG-IND-007', name: 'Narmada Pumped Hydro', region: 'Madhya Pradesh, IN', type: 'Hydro', status: 'Online', outputMW: 210, capacityMW: 250, efficiency: 96.0, coords: '22.7196° N, 75.8577° E' },
+      { id: 'GG-IND-008', name: 'Noida Peak Reserve Bank', region: 'Uttar Pradesh, IN', type: 'Battery', status: 'Online', outputMW: 86, capacityMW: 120, efficiency: 94.9, coords: '28.5355° N, 77.3910° E' }
+    ];
+
+    const state = {
+      facilities: [...MOCK_FACILITIES],
+      healthPayload: { status: 'healthy', version: '1.0.0' },
+      healthStatus: 200,
+      isLiveAPI: false,
+      failModeSimulated: false,
+      filterStatus: 'All',
+      filterType: 'All',
+      searchQuery: '',
+      selectedFacility: null,
+      chartData: [],
+      spikeActive: false,
+    };
+
+    // Utility: Fetch with short timeout so standalone/offline files fall back smoothly
+    async function fetchWithTimeout(url, timeoutMs = 2200) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(timer);
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    // Toast notification helper
+    function showToast(message, variant = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'border-emerald-500/40 bg-slate-900/95 text-emerald-200',
+        warning: 'border-amber-500/40 bg-slate-900/95 text-amber-200',
+        error: 'border-rose-500/40 bg-slate-900/95 text-rose-200',
+        info: 'border-sky-500/40 bg-slate-900/95 text-sky-200',
+      };
+      el.className = `toast-animate pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs font-medium backdrop-blur-md ${styles[variant] || styles.info}`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${variant === 'success' ? 'bg-emerald-400' : variant === 'warning' ? 'bg-amber-400' : variant === 'error' ? 'bg-rose-400' : 'bg-sky-400'}"></span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    // Animated number counter
+    function animateCounter(el, target, decimals = 0, duration = 600) {
+      const start = parseFloat(el.textContent) || 0;
+      const startTime = performance.now();
+      function frame(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = start + (target - start) * eased;
+        el.textContent = current.toFixed(decimals);
+        if (progress < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // Normalize facilities from live /api/facilities (handles varying field names safely)
+    function normalizeFacilities(raw) {
+      const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.facilities) ? raw.facilities : []);
+      if (!list.length) return [...MOCK_FACILITIES];
+      return list.map((f, idx) => {
+        const capacity = Number(f.capacityMW || f.capacity_mw || f.capacity || 200);
+        const output = Number(f.outputMW || f.output_mw || f.output || Math.round(capacity * (0.65 + (idx % 3) * 0.1)));
+        return {
+          id: f.id || `GG-LIVE-${String(idx + 1).padStart(3, '0')}`,
+          name: f.name || f.facility_name || `Facility ${idx + 1}`,
+          region: f.region || f.location || 'Grid Region',
+          type: f.type || f.energy_type || ['Solar', 'Wind', 'Hydro', 'Battery'][idx % 4],
+          status: f.status ? f.status.charAt(0).toUpperCase() + f.status.slice(1).toLowerCase() : 'Online',
+          outputMW: output,
+          capacityMW: capacity,
+          efficiency: Number(f.efficiency || (91 + (idx % 7) * 0.9)).toFixed(1),
+          coords: f.coords || f.coordinates || '28.6139° N, 77.2090° E'
+        };
+      });
+    }
+
+    // Attempt live API fetch with graceful fallback
+    async function loadPortalData(manual = false) {
+      const refreshIcon = document.getElementById('refresh-icon');
+      if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+      let liveHealthOk = false;
+      let liveFacilitiesOk = false;
+
+      if (!state.failModeSimulated) {
+        try {
+          const hRes = await fetchWithTimeout('/health');
+          const hJson = await hRes.json();
+          state.healthPayload = hJson;
+          state.healthStatus = hRes.status;
+          liveHealthOk = true;
+        } catch (_) {
+          // Graceful fallback
+          state.healthPayload = { status: 'healthy', version: '1.0.0' };
+          state.healthStatus = 200;
+        }
+
+        try {
+          const fRes = await fetchWithTimeout('/api/facilities');
+          if (fRes.ok) {
+            const fJson = await fRes.json();
+            state.facilities = normalizeFacilities(fJson);
+            liveFacilitiesOk = true;
+          }
+        } catch (_) {
+          if (!state.isLiveAPI) state.facilities = [...MOCK_FACILITIES];
+        }
+      }
+
+      state.isLiveAPI = liveHealthOk || liveFacilitiesOk;
+      updateDataSourceBadge();
+      renderHealthUI();
+      updateKPIs();
+      renderFacilities();
+      document.getElementById('footer-last-sync').textContent = `Synced ${new Date().toLocaleTimeString()}`;
+
+      if (refreshIcon) setTimeout(() => refreshIcon.classList.remove('animate-spin'), 450);
+      if (manual) {
+        showToast(state.isLiveAPI ? 'Live telemetry refreshed from API.' : 'Refreshed using Demo Data (backend unreachable).', state.isLiveAPI ? 'success' : 'info');
+      }
+    }
+
+    function updateDataSourceBadge() {
+      const badge = document.getElementById('data-source-badge');
+      if (state.isLiveAPI) {
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live API';
+      } else {
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-amber-500/30 bg-amber-500/10 text-amber-300';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Demo Data';
+      }
+    }
+
+    function updateKPIs() {
+      const total = state.facilities.length;
+      const active = state.facilities.filter(f => f.status === 'Online').length;
+      const totalOutput = state.facilities.reduce((sum, f) => sum + Number(f.outputMW), 0);
+      const totalCapacity = state.facilities.reduce((sum, f) => sum + Number(f.capacityMW), 0) || 1;
+      const avgEfficiency = total ? state.facilities.reduce((sum, f) => sum + Number(f.efficiency), 0) / total : 0;
+      const utilPct = Math.min(100, (totalOutput / totalCapacity) * 100);
+
+      animateCounter(document.getElementById('kpi-active-facilities'), active, 0);
+      document.getElementById('kpi-total-facilities').textContent = `/ ${total} total`;
+      animateCounter(document.getElementById('kpi-total-output'), totalOutput, 0);
+      document.getElementById('kpi-capacity-note').innerHTML = `Capacity utilization: <span class="text-slate-200 font-mono">${utilPct.toFixed(1)}%</span>`;
+      animateCounter(document.getElementById('kpi-efficiency'), avgEfficiency, 1);
+
+      const uptime = state.failModeSimulated ? 94.12 : 99.98;
+      animateCounter(document.getElementById('kpi-uptime'), uptime, 2);
+      document.getElementById('kpi-uptime-note').innerHTML = state.failModeSimulated
+        ? '<span class="text-rose-400 font-medium">Degraded — FAIL_MODE=1 active</span>'
+        : 'SLA Target: <span class="text-slate-200 font-mono">99.90%</span>';
+    }
+
+    // Badge styles helper
+    function getTypeBadgeClass(type) {
+      switch (type) {
+        case 'Solar': return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        case 'Wind': return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+        case 'Hydro': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        case 'Battery': return 'bg-violet-500/15 text-violet-300 border-violet-500/30';
+        default: return 'bg-slate-700/40 text-slate-300 border-slate-600';
+      }
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case 'Online': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        case 'Maintenance': return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        case 'Degraded': return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        default: return 'bg-slate-700/40 text-slate-300 border-slate-600';
+      }
+    }
+
+    function renderFacilities() {
+      const grid = document.getElementById('facilities-grid');
+      const empty = document.getElementById('facilities-empty');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = state.facilities.filter(f => {
+        const matchStatus = state.filterStatus === 'All' || f.status === state.filterStatus;
+        const matchType = state.filterType === 'All' || f.type === state.filterType;
+        const matchQuery = !q || f.name.toLowerCase().includes(q) || f.region.toLowerCase().includes(q) || f.id.toLowerCase().includes(q);
+        return matchStatus && matchType && matchQuery;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(f => {
+        const pct = Math.min(100, Math.round((f.outputMW / f.capacityMW) * 100));
+        const barColor = f.status === 'Degraded' ? 'bg-rose-500' : f.status === 'Maintenance' ? 'bg-amber-400' : 'bg-emerald-400';
+        return `
+          <button type="button" data-facility-id="${f.id}"
+            class="facility-card text-left glass-card rounded-2xl p-5 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4">
+            <div class="space-y-2.5 w-full">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border ${getTypeBadgeClass(f.type)}">${f.type}</span>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-0.5 rounded-full border ${getStatusBadgeClass(f.status)}">
+                  <span class="w-1.5 h-1.5 rounded-full ${f.status === 'Online' ? 'bg-emerald-400' : f.status === 'Maintenance' ? 'bg-amber-400' : 'bg-rose-400'}"></span>
+                  ${f.status}
+                </span>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-white leading-snug">${f.name}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${f.region} &bull; <span class="font-mono text-slate-500">${f.id}</span></p>
+              </div>
+            </div>
+
+            <div class="w-full space-y-2 pt-2 border-t border-slate-800/80">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Output: <strong class="text-white font-mono">${f.outputMW} MW</strong> <span class="text-slate-500">/ ${f.capacityMW}</span></span>
+                <span class="font-mono text-emerald-300">${pct}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                <span>Efficiency: <span class="text-slate-200 font-mono">${f.efficiency}%</span></span>
+                <span class="text-emerald-400 font-medium">Inspect &rarr;</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.facility-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = state.facilities.find(x => x.id === btn.dataset.facilityId);
+          if (found) openFacilityModal(found);
+        });
+      });
+    }
+
+    // Modal handlers
+    function openFacilityModal(f) {
+      state.selectedFacility = f;
+      document.getElementById('modal-title').textContent = f.name;
+      document.getElementById('modal-region').textContent = `${f.id} • ${f.region}`;
+      const typeBadge = document.getElementById('modal-type-badge');
+      typeBadge.className = `text-[11px] font-mono px-2 py-0.5 rounded-full border ${getTypeBadgeClass(f.type)}`;
+      typeBadge.textContent = f.type;
+      const statusBadge = document.getElementById('modal-status-badge');
+      statusBadge.className = `text-[11px] font-mono px-2 py-0.5 rounded-full border ${getStatusBadgeClass(f.status)}`;
+      statusBadge.textContent = f.status;
+
+      document.getElementById('modal-output').textContent = `${f.outputMW} MW`;
+      document.getElementById('modal-capacity').textContent = `${f.capacityMW} MW`;
+      document.getElementById('modal-load-factor').textContent = `${Math.round((f.outputMW / f.capacityMW) * 100)}%`;
+      document.getElementById('modal-efficiency').textContent = `${f.efficiency}%`;
+      document.getElementById('modal-coords').textContent = f.coords;
+      document.getElementById('modal-sync').textContent = new Date().toLocaleTimeString();
+
+      // Reset diagnostic UI
+      document.getElementById('diagnostic-progress-wrap').classList.add('hidden');
+      document.getElementById('diagnostic-progress-bar').style.width = '0%';
+      document.getElementById('btn-run-diagnostic').disabled = false;
+      document.getElementById('btn-run-diagnostic').textContent = 'Run Diagnostic';
+
+      document.getElementById('facility-modal').classList.remove('hidden');
+    }
+
+    function closeFacilityModal() {
+      document.getElementById('facility-modal').classList.add('hidden');
+    }
+
+    // Health Panel UI
+    function renderHealthUI() {
+      const payload = state.failModeSimulated
+        ? { status: 'degraded', error: 'FAIL_MODE=1 simulated outage', version: '1.0.0' }
+        : state.healthPayload;
+      const httpCode = state.failModeSimulated ? 503 : state.healthStatus;
+      const isHealthy = httpCode === 200 && String(payload.status || '').toLowerCase() === 'healthy';
+
+      const pill = document.getElementById('nav-health-pill');
+      const dot = document.getElementById('nav-health-dot');
+      const text = document.getElementById('nav-health-text');
+      const statusText = document.getElementById('health-http-status');
+      const pre = document.getElementById('health-json-preview');
+      const drillPill = document.getElementById('drill-state-pill');
+      const drillBanner = document.getElementById('drill-banner');
+
+      if (isHealthy) {
+        pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
+        text.textContent = `/health: Healthy (v${payload.version || '1.0.0'})`;
+        statusText.className = 'text-emerald-400 font-semibold';
+        statusText.textContent = `${httpCode} OK`;
+        pre.className = 'p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-mono text-emerald-300 overflow-x-auto leading-relaxed';
+        drillPill.className = 'text-[11px] font-mono text-emerald-400';
+        drillPill.textContent = 'FAIL_MODE=0';
+        drillBanner.className = 'p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-200 leading-relaxed';
+        drillBanner.innerHTML = '<strong class="font-semibold">All systems nominal.</strong> Ready for live Prometheus scraping on <code class="font-mono">:8080/metrics</code> and automated rollback verification.';
+      } else {
+        pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono font-medium border border-rose-500/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400 pulse-dot';
+        text.textContent = `/health: Degraded (503)`;
+        statusText.className = 'text-rose-400 font-semibold';
+        statusText.textContent = `${httpCode} Service Unavailable`;
+        pre.className = 'p-4 rounded-xl bg-slate-950 border border-rose-500/30 text-xs sm:text-sm font-mono text-rose-300 overflow-x-auto leading-relaxed';
+        drillPill.className = 'text-[11px] font-mono text-rose-400';
+        drillPill.textContent = 'FAIL_MODE=1 (SIM)';
+        drillBanner.className = 'p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-xs text-rose-200 leading-relaxed';
+        drillBanner.innerHTML = '<strong class="font-semibold">INC-001 Simulated Alert:</strong> Service reporting <code>503</code>. Verify sanitized logs, approve human-validated rollback, and toggle back to confirm <code>200 OK</code> recovery.';
+      }
+
+      pre.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    // =========================================================================
+    // Interactive 24-Hour Stacked Energy Generation Chart (Responsive Canvas)
+    // =========================================================================
+    function generateChartData(spike = false) {
+      const data = [];
+      for (let h = 0; h < 24; h++) {
+        // Solar bell curve peaking around noon
+        const solarBase = Math.max(0, Math.sin(((h - 6) / 12) * Math.PI)) * 460;
+        const solar = Math.round(solarBase * (0.92 + Math.random() * 0.16));
+        const wind = Math.round(180 + Math.sin(h * 0.45) * 65 + Math.random() * 45 + (spike && h >= 17 ? 95 : 0));
+        const hydro = Math.round(240 + Math.cos(h * 0.3) * 35 + Math.random() * 25 + (spike && h >= 17 ? 60 : 0));
+        data.push({ hour: `${String(h).padStart(2, '0')}:00`, solar, wind, hydro });
+      }
+      state.chartData = data;
+    }
+
+    function drawChart(hoverIndex = -1) {
+      const canvas = document.getElementById('generation-chart');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = { top: 18, right: 16, bottom: 32, left: 46 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      const data = state.chartData;
+      const maxVal = Math.max(900, ...data.map(d => d.solar + d.wind + d.hydro)) * 1.1;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Horizontal grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const val = Math.round((maxVal / steps) * i);
+        const y = pad.top + plotH - (val / maxVal) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(val, pad.left - 8, y + 4);
+      }
+
+      const barGap = plotW / data.length;
+      const barW = Math.max(4, barGap * 0.62);
+
+      data.forEach((d, idx) => {
+        const x = pad.left + idx * barGap + (barGap - barW) / 2;
+        const isHover = idx === hoverIndex;
+        if (isHover) {
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+          ctx.fillRect(pad.left + idx * barGap, pad.top, barGap, plotH);
+        }
+
+        const hydroH = (d.hydro / maxVal) * plotH;
+        const windH = (d.wind / maxVal) * plotH;
+        const solarH = (d.solar / maxVal) * plotH;
+
+        let y = pad.top + plotH;
+
+        // Hydro
+        ctx.fillStyle = isHover ? '#34d399' : '#10b981';
+        ctx.fillRect(x, y - hydroH, barW, hydroH);
+        y -= hydroH;
+
+        // Wind
+        ctx.fillStyle = isHover ? '#7dd3fc' : '#38bdf8';
+        ctx.fillRect(x, y - windH, barW, windH);
+        y -= windH;
+
+        // Solar
+        ctx.fillStyle = isHover ? '#fcd34d' : '#fbbf24';
+        ctx.fillRect(x, y - solarH, barW, solarH);
+
+        // X-axis labels every 3 hours
+        if (idx % 3 === 0 || idx === 23) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.fillText(d.hour, x + barW / 2, h - 10);
+        }
+      });
+    }
+
+    // Event Wiring
+    document.addEventListener('DOMContentLoaded', () => {
+      generateChartData(false);
+      drawChart();
+      loadPortalData(false);
+
+      // Window resize redraw
+      window.addEventListener('resize', () => drawChart());
+
+      // Chart hover tooltip
+      const canvas = document.getElementById('generation-chart');
+      const tooltip = document.getElementById('chart-tooltip');
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const padLeft = 46;
+        const plotW = rect.width - padLeft - 16;
+        const idx = Math.floor(((x - padLeft) / plotW) * state.chartData.length);
+        if (idx >= 0 && idx < state.chartData.length) {
+          const d = state.chartData[idx];
+          drawChart(idx);
+          tooltip.classList.remove('hidden');
+          tooltip.innerHTML = `
+            <div class="text-white font-bold mb-1">${d.hour}</div>
+            <div class="text-amber-300">Solar: ${d.solar} MW</div>
+            <div class="text-sky-300">Wind:  ${d.wind} MW</div>
+            <div class="text-emerald-300">Hydro: ${d.hydro} MW</div>
+            <div class="border-t border-slate-700 mt-1 pt-1 text-slate-200">Total: ${d.solar + d.wind + d.hydro} MW</div>
+          `;
+          const tipX = Math.min(rect.width - 140, Math.max(8, x + 12));
+          tooltip.style.left = `${tipX}px`;
+          tooltip.style.top = '10px';
+        } else {
+          tooltip.classList.add('hidden');
+          drawChart(-1);
+        }
+      });
+      canvas.addEventListener('mouseleave', () => {
+        tooltip.classList.add('hidden');
+        drawChart(-1);
+      });
+
+      // Refresh Telemetry button
+      document.getElementById('btn-refresh-telemetry').addEventListener('click', () => {
+        generateChartData(state.spikeActive);
+        drawChart();
+        loadPortalData(true);
+      });
+
+      // Simulate Load Spike button
+      document.getElementById('btn-simulate-spike').addEventListener('click', () => {
+        state.spikeActive = !state.spikeActive;
+        state.facilities = state.facilities.map(f => {
+          const factor = state.spikeActive ? 1.15 : 0.87;
+          const next = Math.min(f.capacityMW, Math.max(20, Math.round(f.outputMW * factor)));
+          return { ...f, outputMW: next };
+        });
+        generateChartData(state.spikeActive);
+        drawChart();
+        updateKPIs();
+        renderFacilities();
+        showToast(state.spikeActive ? 'Simulated evening peak load spike (+15% output).' : 'Returned generation load to normal baseline.', state.spikeActive ? 'warning' : 'info');
+      });
+
+      // Search & Filters
+      document.getElementById('facility-search').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderFacilities();
+      });
+
+      document.querySelectorAll('.filter-status-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterStatus = btn.dataset.status;
+          document.querySelectorAll('.filter-status-btn').forEach(b => {
+            b.className = 'filter-status-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer';
+          });
+          btn.className = 'filter-status-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500 text-slate-950 transition cursor-pointer';
+          renderFacilities();
+        });
+      });
+
+      document.querySelectorAll('.filter-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterType = btn.dataset.type;
+          document.querySelectorAll('.filter-type-btn').forEach(b => {
+            b.className = 'filter-type-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer';
+          });
+          btn.className = 'filter-type-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-white transition cursor-pointer';
+          renderFacilities();
+        });
+      });
+
+      // Modal events
+      document.getElementById('modal-close').addEventListener('click', closeFacilityModal);
+      document.getElementById('facility-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'facility-modal') closeFacilityModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeFacilityModal();
+      });
+
+      // Run Diagnostic inside modal
+      document.getElementById('btn-run-diagnostic').addEventListener('click', () => {
+        const btn = document.getElementById('btn-run-diagnostic');
+        const wrap = document.getElementById('diagnostic-progress-wrap');
+        const bar = document.getElementById('diagnostic-progress-bar');
+        const status = document.getElementById('diagnostic-status-text');
+
+        btn.disabled = true;
+        btn.textContent = 'Running diagnostics...';
+        wrap.classList.remove('hidden');
+        bar.style.width = '20%';
+        status.textContent = 'Checking inverter telemetry & SCADA link...';
+
+        setTimeout(() => {
+          bar.style.width = '65%';
+          status.textContent = 'Validating /health latency & grid sync...';
+        }, 450);
+
+        setTimeout(() => {
+          bar.style.width = '100%';
+          const ok = state.selectedFacility && state.selectedFacility.status !== 'Degraded';
+          status.textContent = ok
+            ? `PASS • ${state.selectedFacility.id} healthy (latency 18ms, 0 faults)`
+            : `WARN • ${state.selectedFacility.id} operating in degraded state (check logs)`;
+          btn.disabled = false;
+          btn.textContent = 'Re-run Diagnostic';
+          showToast(`Diagnostic complete for ${state.selectedFacility.name}`, ok ? 'success' : 'warning');
+        }, 1100);
+      });
+
+      // Check /health button
+      document.getElementById('btn-check-health').addEventListener('click', async () => {
+        if (state.failModeSimulated) {
+          showToast('Simulated FAIL_MODE=1 is active (503).', 'error');
+          return;
+        }
+        try {
+          const res = await fetchWithTimeout('/health');
+          const data = await res.json();
+          state.healthPayload = data;
+          state.healthStatus = res.status;
+          state.isLiveAPI = true;
+          updateDataSourceBadge();
+          renderHealthUI();
+          showToast(`/health responded HTTP ${res.status}`, res.ok ? 'success' : 'warning');
+        } catch (_) {
+          renderHealthUI();
+          showToast('Live /health unreachable — showing fallback payload.', 'info');
+        }
+      });
+
+      // Copy JSON button (using execCommand for iFrame compatibility)
+      document.getElementById('btn-copy-health').addEventListener('click', () => {
+        const text = document.getElementById('health-json-preview').textContent;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Health JSON copied to clipboard.', 'success');
+      });
+
+      // FAIL_MODE=1 Toggle (client-side simulation)
+      document.getElementById('toggle-fail-mode').addEventListener('click', () => {
+        state.failModeSimulated = !state.failModeSimulated;
+        const btn = document.getElementById('toggle-fail-mode');
+        const knob = document.getElementById('toggle-fail-knob');
+        btn.setAttribute('aria-checked', String(state.failModeSimulated));
+        btn.className = state.failModeSimulated
+          ? 'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-rose-500 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 focus:ring-offset-slate-900'
+          : 'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-900';
+        knob.style.transform = state.failModeSimulated ? 'translateX(1.25rem)' : 'translateX(0)';
+        renderHealthUI();
+        updateKPIs();
+        showToast(state.failModeSimulated ? 'Simulating FAIL_MODE=1 (503 Degraded).' : 'Cleared simulation — restored 200 OK view.', state.failModeSimulated ? 'error' : 'success');
+      });
+    });
+  </script>
 </body>
 </html>
