@@ -1,0 +1,98 @@
+[0m[1mdata.azurerm_resource_group.existing: Reading...[0m[0m
+[0m[1mdata.azurerm_resource_group.existing: Read complete after 0s [id=/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11][0m
+[0m[1mazurerm_virtual_network.greengrid: Refreshing state... [id=/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11/providers/Microsoft.Network/virtualNetworks/greengrid-vnet][0m
+[0m[1mazurerm_network_security_group.greengrid: Refreshing state... [id=/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11/providers/Microsoft.Network/networkSecurityGroups/greengrid-nsg][0m
+[0m[1mazurerm_public_ip.greengrid_vm: Refreshing state... [id=/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11/providers/Microsoft.Network/publicIPAddresses/greengrid-vm-pip][0m
+[0m[1mazurerm_storage_account.greengrid: Refreshing state... [id=/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11/providers/Microsoft.Storage/storageAccounts/greengridparticipant11][0m
+[0m[1mazurerm_subnet.greengrid: Refreshing state... [id=/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11/providers/Microsoft.Network/virtualNetworks/greengrid-vnet/subnets/greengrid-subnet][0m
+[0m[1mazurerm_network_interface.greengrid_vm: Refreshing state... [id=/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11/providers/Microsoft.Network/networkInterfaces/greengrid-vm-nic][0m
+[0m[1mazurerm_subnet_network_security_group_association.greengrid: Refreshing state... [id=/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11/providers/Microsoft.Network/virtualNetworks/greengrid-vnet/subnets/greengrid-subnet][0m
+[0m[1mazurerm_storage_container.artifacts: Refreshing state... [id=/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11/providers/Microsoft.Storage/storageAccounts/greengridparticipant11/blobServices/default/containers/deployment-artifacts][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [32m+[0m create[0m
+
+Terraform will perform the following actions:
+
+[1m  # azurerm_linux_virtual_machine.greengrid[0m will be created
+[0m  [32m+[0m[0m resource "azurerm_linux_virtual_machine" "greengrid" {
+      [32m+[0m[0m admin_username                                         = "azureuser"
+      [32m+[0m[0m allow_extension_operations                             = (known after apply)
+      [32m+[0m[0m bypass_platform_safety_checks_on_user_schedule_enabled = false
+      [32m+[0m[0m computer_name                                          = (known after apply)
+      [32m+[0m[0m disable_password_authentication                        = true
+      [32m+[0m[0m disk_controller_type                                   = (known after apply)
+      [32m+[0m[0m extensions_time_budget                                 = "PT1H30M"
+      [32m+[0m[0m id                                                     = (known after apply)
+      [32m+[0m[0m location                                               = "centralindia"
+      [32m+[0m[0m max_bid_price                                          = -1
+      [32m+[0m[0m name                                                   = "greengrid-portal-vm"
+      [32m+[0m[0m network_interface_ids                                  = [
+          [32m+[0m[0m "/subscriptions/44d80e79-9051-4a78-b819-ed7e1db15997/resourceGroups/RG-Birlasoft11/providers/Microsoft.Network/networkInterfaces/greengrid-vm-nic",
+        ]
+      [32m+[0m[0m os_managed_disk_id                                     = (known after apply)
+      [32m+[0m[0m patch_assessment_mode                                  = (known after apply)
+      [32m+[0m[0m patch_mode                                             = (known after apply)
+      [32m+[0m[0m platform_fault_domain                                  = -1
+      [32m+[0m[0m priority                                               = "Regular"
+      [32m+[0m[0m private_ip_address                                     = (known after apply)
+      [32m+[0m[0m private_ip_addresses                                   = (known after apply)
+      [32m+[0m[0m provision_vm_agent                                     = (known after apply)
+      [32m+[0m[0m public_ip_address                                      = (known after apply)
+      [32m+[0m[0m public_ip_addresses                                    = (known after apply)
+      [32m+[0m[0m resource_group_name                                    = "RG-Birlasoft11"
+      [32m+[0m[0m size                                                   = "Standard_B1s"
+      [32m+[0m[0m tags                                                   = {
+          [32m+[0m[0m "Environment" = "Training"
+          [32m+[0m[0m "ManagedBy"   = "Terraform"
+          [32m+[0m[0m "Owner"       = "participant11"
+          [32m+[0m[0m "Project"     = "GreenGrid-Energy"
+          [32m+[0m[0m "Team"        = "GreenGrid-Team"
+        }
+      [32m+[0m[0m virtual_machine_id                                     = (known after apply)
+      [32m+[0m[0m vm_agent_platform_updates_enabled                      = (known after apply)
+
+      [32m+[0m[0m admin_ssh_key {
+          [32m+[0m[0m public_key = <<-EOT
+                ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDQSlsrPl5Wr9pWB2vzu9qZ6R/NK452RB+wPxcOpJw+DZAorFp0IEXrL3/QLFeixNAeQB7KXn/is8YOgRDlpZXZexkVzviYNCfg1VA3TUnZdh9hc03U2j8a60phnGz6phaYvGW4eoQy7XakX5UuW6Py6yHv6AfRpTMU2D5gdDXmqGj/sszVnFYY4eXl/mOU8ZEPrvFIxp9kgcnjCjWQ7rvaMjsrzNzrq1q97i85rYQCS8K7vlYZohawlZEwZnCp8/UwsbkOMVN6SuiQ14M4SWjgHZVX/uIJMQBoRKm7orv0y9Oy1kjfgyxFv1xdRBkGhoKDlY4Vm8mUpOTn2qjbYDyhFNnPRCBUiVy3PLODTa8p9LCJySGo3mAw6weWliEn5JXuY7NSJrEFL6yz/e3vgmHAfxkYtMCXjOZb0GN0Tc/3tYdmAKh1GyS74zDKApEcxaboNT1oiqA1tdFX6EQbM6u49PKEPSE1G1nDA8htsQvfygaw5Qt5hDpz+1yYzJ9k4T6BJx3hZd3+bIfcV1FP7n2CnAKYKNoHTFZKyIAO9/fPudXjFDCQAVgTM9vlySnFLa4X35EclTHEiXPzR3EJZ1/syv4iDjNMv7+HhUx4v6V/nWnJk9COzGdRr0sr0CGiXKsXQNP9MOMxB8WkUal8lVZ3BH4gnAXR7cueg+s4GkYyjQ== root@WD103178166147platinumcloudwSC9fFeJqi
+            EOT
+          [32m+[0m[0m username   = "azureuser"
+        }
+
+      [32m+[0m[0m identity {
+          [32m+[0m[0m principal_id = (known after apply)
+          [32m+[0m[0m tenant_id    = (known after apply)
+          [32m+[0m[0m type         = "SystemAssigned"
+        }
+
+      [32m+[0m[0m os_disk {
+          [32m+[0m[0m caching                   = "ReadWrite"
+          [32m+[0m[0m disk_size_gb              = (known after apply)
+          [32m+[0m[0m id                        = (known after apply)
+          [32m+[0m[0m name                      = (known after apply)
+          [32m+[0m[0m storage_account_type      = "Standard_LRS"
+          [32m+[0m[0m write_accelerator_enabled = false
+        }
+
+      [32m+[0m[0m source_image_reference {
+          [32m+[0m[0m offer     = "ubuntu-24_04-lts"
+          [32m+[0m[0m publisher = "Canonical"
+          [32m+[0m[0m sku       = "server"
+          [32m+[0m[0m version   = "latest"
+        }
+
+      [32m+[0m[0m termination_notification (known after apply)
+    }
+
+[1mPlan:[0m [0m1 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  [32m+[0m[0m vm_identity_principal_id = (known after apply)
+[90m
+─────────────────────────────────────────────────────────────────────────────[0m
+
+Saved the plan to: tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "tfplan"
