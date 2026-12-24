@@ -48,16 +48,15 @@ jobs:
             ghcr.io/${{ github.repository_owner }}/greengrid-portal:latest
 
   deploy:
-    needs: test
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: [test, build-and-push]
+    if: >-
+      always() &&
+      (needs.test.result == 'success') &&
+      (needs.build-and-push.result == 'success' || needs.build-and-push.result == 'skipped') &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     environment: production
     runs-on: ubuntu-latest
     steps:
-      - uses: azure/login@v2
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Deploy or roll back on VM
         env:
           VM_IP: ${{ vars.VM_PUBLIC_IP }}
