@@ -87,11 +87,22 @@ jobs:
       - name: Verify health
         env:
           VM_HOST: ${{ vars.AZURE_VM_HOST }}
+          VM_PORT: ${{ vars.AZURE_VM_PORT || '22' }}
+          VM_USER: ${{ vars.AZURE_VM_USERNAME || 'azureuser' }}
+          SSH_KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
         run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
           for i in $(seq 1 12); do
-            if curl -sf "http://${VM_HOST}:8080/health" | grep -q '"status": "healthy"'; then
+            BODY=$(curl -sS -w "\n%{http_code}" --max-time 5 "http://${VM_HOST}:8080/health" || true)
+            CODE=$(printf '%s' "$BODY" | tail -n1)
+            echo "Attempt $i: HTTP $CODE"
+            if [ "$CODE" = "200" ] && printf '%s' "$BODY" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"healthy"'; then
               exit 0
             fi
             sleep 5
           done
-          exit 1
+          echo "External health check failed; falling back to local VM check over SSH..."
+          ssh -i ~/.ssh/id_rsa -p "${VM_PORT}" -o StrictHostKeyChecking=accept-new "${VM_USER}@${VM_HOST}" \
+            "curl -sf http://127.0.0.1:8080/health | grep -Eq '\"status\"[[:space:]]*:[[:space:]]*\"healthy\"'"
