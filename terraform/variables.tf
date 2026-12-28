@@ -25,7 +25,7 @@ variable "environment" {
 variable "vm_size" {
   description = "Azure virtual machine size"
   type        = string
-  default     = "Standard_B1s"
+  default     = "Standard_B2ls_v2"
 }
 
 variable "vnet_address_space" {
